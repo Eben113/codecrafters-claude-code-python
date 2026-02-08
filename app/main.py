@@ -1,6 +1,8 @@
 import argparse
 import os
 import sys
+import shlex
+import subprocess
 
 from openai import OpenAI
 
@@ -16,7 +18,21 @@ def write(arg_dict):
         f.write(arg_dict["content"])
     return f"{arg_dict["file_path"]} written to successfully!"
 
-tool_map = {"Read" : read, "Write": write}
+def bash(arg_dict):
+    try:
+        parsedCommand = shlex.split(arg_dict["command"])
+        result = subprocess.run(parsedCommand, capture_output=True, check=True, text=True)
+        
+        return f"STDOUT: {result.stdout}, STDERR: {result.stderr}"
+    
+    except subprocess.CalledProcessError as e:
+        return f"Command failed with return code {e.returncode}, STDOUT: {result.stdout}, STDERR: {result.stderr}"
+    
+    except FileNotFoundError:
+        return "The command was not found. Check your command name or system PATH."
+
+
+tool_map = {"Read" : read, "Write": write, "Bash": bash}
 
 def main():
     p = argparse.ArgumentParser()
@@ -67,6 +83,23 @@ def main():
                             "content": {
                             "type": "string",
                             "description": "The content to write to the file"
+                            }
+                        }
+                        }
+                    }
+                    },
+                    {
+                    "type": "function",
+                    "function": {
+                        "name": "Bash",
+                        "description": "Execute a shell command",
+                        "parameters": {
+                        "type": "object",
+                        "required": ["command"],
+                        "properties": {
+                            "command": {
+                            "type": "string",
+                            "description": "The command to execute"
                             }
                         }
                         }
