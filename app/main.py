@@ -10,7 +10,7 @@ BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v
 def read(arg_dict):
     with open(arg_dict["file_path"], "r+") as f:
         contents = f.read()
-        sys.stdout.write(eval(contents))
+        sys.stdout.write(contents)
 
 tool_map = {"Read" : read}
 
