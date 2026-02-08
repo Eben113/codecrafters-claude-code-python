@@ -8,9 +8,8 @@ API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
 def read(arg_dict):
-    with open(arg_dict["file_path"], "r+") as f:
-        contents = f.read()
-        sys.stdout.write(contents[1:])
+    with open(arg_dict["file_path"], "r") as f:
+        sys.stdout.write(f.read())
 
 tool_map = {"Read" : read}
 
