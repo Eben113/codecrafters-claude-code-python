@@ -57,6 +57,7 @@ def main():
 
     for choice in chat.choices:
         for tool_call in choice.tool_calls:
+            print(choice)
             func_name = tool_map[tool_call.function.name]
             func_name(tool_call.function.arguments)
 
