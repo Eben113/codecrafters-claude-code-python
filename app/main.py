@@ -23,40 +23,50 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools = [{
-                "type": "function",
-                "function": {
-                    "name": "Read",
-                    "description": "Read and return the contents of a file",
-                    "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "file_path": {
-                        "type": "string",
-                        "description": "The path to the file to read"
-                        }
-                    },
-                    "required": ["file_path"]
-                    }
-                }
-                }],
-    )
+    messages=[{"role": "user", "content": args.p}]
 
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
+    while True:
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages=[{"role": "user", "content": args.p}],
+            tools = [{
+                    "type": "function",
+                    "function": {
+                        "name": "Read",
+                        "description": "Read and return the contents of a file",
+                        "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "file_path": {
+                            "type": "string",
+                            "description": "The path to the file to read"
+                            }
+                        },
+                        "required": ["file_path"]
+                        }
+                    }
+                    }],
+        )
+
+        if not chat.choices or len(chat.choices) == 0:
+            raise RuntimeError("no choices in response")
+        
+        for choice in chat.choices:
+            messages.append(choice.message)
+            if(choice.message.tool_calls):
+                for tool_call in choice.message.tool_calls:
+                    func_name = tool_map[tool_call.function.name]
+                    result = func_name(eval(tool_call.function.arguments))
+                    messages.append({"role":"tool", "tool_call_id":tool_call.id, "content":result})
+                
+        if(not choice.message.tool_calls):
+            print(messages[-1].content)
+            break
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
 
-    for choice in chat.choices:
-        if(choice.message.tool_calls):
-            for tool_call in choice.message.tool_calls:
-                func_name = tool_map[tool_call.function.name]
-                func_name(eval(tool_call.function.arguments))
 
     # TODO: Uncomment the following line to pass the first stage
     print(chat.choices[0].message.content) 
