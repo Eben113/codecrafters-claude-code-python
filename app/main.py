@@ -7,6 +7,12 @@ from openai import OpenAI
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
+def read(arg_dict):
+    with open(arg_dict["file_path"], "r+") as f:
+        contents = f.read()
+        print(contents)
+
+tool_map = {"Read" : read}
 
 def main():
     p = argparse.ArgumentParser()
@@ -48,6 +54,12 @@ def main():
 
     # TODO: Uncomment the following line to pass the first stage
     print(chat.choices[0].message.content)
+
+    for tool_call in chat.choices.tool_calls:
+        func_name = tool_map[tool_call.function.name]
+        func_name(tool_call.function.arguments)
+
+
 
 
 if __name__ == "__main__":
