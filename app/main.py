@@ -10,8 +10,13 @@ BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v
 def read(arg_dict):
     with open(arg_dict["file_path"], "r") as f:
         return f.read()
+    
+def write(arg_dict):
+    with open(arg_dict["file_path"], "w") as f:
+        f.write(arg_dict["content"])
+    return f"{arg_dict["file_path"]} written to successfully!"
 
-tool_map = {"Read" : read}
+tool_map = {"Read" : read, "Write": write}
 
 def main():
     p = argparse.ArgumentParser()
@@ -45,8 +50,29 @@ def main():
                         "required": ["file_path"]
                         }
                     }
+                    },
+                    {
+                    "type": "function",
+                    "function": {
+                        "name": "Write",
+                        "description": "Write content to a file",
+                        "parameters": {
+                        "type": "object",
+                        "required": ["file_path", "content"],
+                        "properties": {
+                            "file_path": {
+                            "type": "string",
+                            "description": "The path of the file to write to"
+                            },
+                            "content": {
+                            "type": "string",
+                            "description": "The content to write to the file"
+                            }
+                        }
+                        }
+                    }
                     }],
-        )
+                )
 
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
