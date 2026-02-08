@@ -51,13 +51,14 @@ def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
 
     for choice in chat.choices:
         for tool_call in choice.message.tool_calls:
             func_name = tool_map[tool_call.function.name]
             func_name(eval(tool_call.function.arguments))
+
+    # TODO: Uncomment the following line to pass the first stage
+    print(chat.choices[0].message.content) 
 
 
 
