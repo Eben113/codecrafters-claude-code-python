@@ -56,8 +56,7 @@ def main():
     print(chat.choices[0].message.content)
 
     for choice in chat.choices:
-        for tool_call in choice.tool_calls:
-            print(choice)
+        for tool_call in choice.message.tool_calls:
             func_name = tool_map[tool_call.function.name]
             func_name(tool_call.function.arguments)
 
