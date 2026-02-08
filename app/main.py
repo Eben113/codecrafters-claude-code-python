@@ -55,9 +55,10 @@ def main():
     # TODO: Uncomment the following line to pass the first stage
     print(chat.choices[0].message.content)
 
-    for tool_call in chat.choices.tool_calls:
-        func_name = tool_map[tool_call.function.name]
-        func_name(tool_call.function.arguments)
+    for choice in chat.choices:
+        for tool_call in choice.tool_calls:
+            func_name = tool_map[tool_call.function.name]
+            func_name(tool_call.function.arguments)
 
 
 
